@@ -1,0 +1,11 @@
+# QR/link latest-release behavior — 30 November 2026
+
+Owner reported QR/link openings showing older releases. Confirmed poster QR targets the stable production /visit and /nisit URLs. Existing PWA precached index.html and used it for navigations; bare injected registerSW.js installed workers without integrating page reload. autoUpdate alone did not reload already rendered pages.
+
+Owner agreed to automatic latest-version updates without a prompt, saying old-version users should be few. Scope: automatic SW registration integrated in the application, check when page opens/returns visible/goes online and every visible online minute; network-first navigations with browser HTTP cache bypass and fallback to previously visited offline pages; exclude HTML from asset precaching; revalidate HTML through Pages middleware and SW through _headers. Keep hashed asset caching, data/auth storage and API security headers unchanged. No cache/database/localStorage/sessionStorage purge, new service, package or paid feature.
+
+Automatic activation may reload an open tab on a release, consistent with owner's choice. Offline cannot receive a release; cached visited pages remain available. A client still running the pre-fix code may show its previous page once until its installed worker upgrades or the page is reopened; do not promise to remotely replace every already-open legacy page instantly.
+
+Verification/results and deployment references are recorded in workspace HANDOFF.md and .tmp/latest-web-update-2026-11-30. The active production repository is .tmp/github-release-2026-11-28 based on mainc1624c4, branch codex/latest-web-update-2026-11-30. Do not copy older preview snapshots over this PWA fix.
+
+Verified: types, lint,249tests42files, production build, diff pass. Generated worker contains NetworkFirst/no-store and excludes index.html precache and navigation fallback. Local same-origin simulation A→B: opening same link after server switched shows meta B; simulated failed HTML network still renders cached B and card UI. No console errors. Already-open A stayed A during this short external-update simulation; do not claim every legacy or already-open tab instantly reloads. Same-link fresh openings are the primary fix; registration integration rechecks returning tabs. API401/no-store and social metadata preserved in middleware tests.

@@ -11,6 +11,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: false,
       strategies: 'generateSW',
       manifest: {
         name: 'MonkChat Guide',
@@ -48,9 +49,21 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,json}'],
+        globPatterns: ['**/*.{js,css,ico,png,svg,json}'],
         globIgnores: ['**/*.{mp3,wav,m4a,ogg,flac}', '**/audio/**'],
         cleanupOutdatedCaches: true,
+        // Online document requests must reach the current release, not precached index.html.
+        navigateFallback: null,
+        runtimeCaching: [{
+          urlPattern: ({ request }) => request.mode === 'navigate',
+          handler: 'NetworkFirst',
+          options: {
+            cacheName: 'monkchat-pages-online-first-v1',
+            fetchOptions: { cache: 'no-store' },
+            cacheableResponse: { statuses: [200] },
+            expiration: { maxEntries: 30, maxAgeSeconds: 7 * 24 * 60 * 60 },
+          },
+        }],
       },
     }),
   ],
