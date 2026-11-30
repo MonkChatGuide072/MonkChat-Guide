@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { usePublicPageCopy, pageValue } from '../lib/siteContent'
 import { Link } from 'react-router'
 import { PUBLIC_SHORTCUTS } from '../content/publicShortcuts'
@@ -13,23 +14,34 @@ export function HomeHeroIntro({
   activePath?: '/' | '/home' | '/visit'
 }) {
   const copy = usePublicPageCopy('home', language)
+  const [customImageFailed, setCustomImageFailed] = useState(false)
+  useEffect(() => {
+    setCustomImageFailed(false)
+  }, [copy.image_url])
+
   const isEnglish = language === 'en'
   const text = (key: string, fallback: string) => pageValue(copy, key, language, fallback)
   const normalizedActive = activePath === '/home' || activePath === '/visit' ? '/' : activePath
+  const customBannerUrl = !customImageFailed ? copy.image_url : undefined
 
   return (
     <section aria-labelledby="home-intro-title" className="bg-[#FAF7F2] border-b border-[#EADCC6]/60">
-      <div className="relative overflow-hidden group">
+      <div className="relative overflow-hidden group bg-[#2E1803]">
         <picture className="block">
-          <source media="(min-width: 80rem)" srcSet={copy.image_url || "/images/home/monkchat-banner-desktop.webp"} />
-          <source media="(min-width: 40rem)" srcSet={copy.image_url || "/images/home/monkchat-banner-tablet.webp"} />
+          <source media="(min-width: 80rem)" srcSet={customBannerUrl || "/images/home/monkchat-banner-desktop.webp"} />
+          <source media="(min-width: 40rem)" srcSet={customBannerUrl || "/images/home/monkchat-banner-tablet.webp"} />
           <img
-            src={copy.image_url || "/images/home/monkchat-banner-mobile.webp"}
+            src={customBannerUrl || "/images/home/monkchat-banner-mobile.webp"}
             alt={text('home_hero_001', isEnglish ? 'Ayutthaya Monk Chat, a monk and visitors sit together among the Ayutthaya ruins' : 'Ayutthaya Monk Chat พระสงฆ์และผู้มาเยือนนั่งด้วยกันท่ามกลางโบราณสถานอยุธยา')}
             aria-describedby="home-banner-quote"
             width={1170}
             height={570}
+            loading="eager"
+            decoding="async"
             fetchPriority="high"
+            onError={() => {
+              if (customBannerUrl) setCustomImageFailed(true)
+            }}
             className="block h-[220px] w-full object-cover object-[center_35%] sm:h-[320px] sm:object-[center_30%] lg:h-[380px] lg:object-[center_28%] xl:h-[max(440px,22vw)] xl:object-[center_26%] transition-transform duration-700 ease-out group-hover:scale-[1.02]"
           />
         </picture>

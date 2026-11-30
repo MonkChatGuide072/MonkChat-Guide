@@ -11,6 +11,10 @@ export function AnimatedCounter({ end, duration = 1600, suffix = '', prefix = ''
   const [count, setCount] = useState(0)
 
   useEffect(() => {
+    if (typeof window === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setCount(end)
+      return
+    }
     let startTimestamp: number | null = null
     let animationFrameId: number
 
