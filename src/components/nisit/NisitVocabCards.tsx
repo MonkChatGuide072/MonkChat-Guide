@@ -1,6 +1,6 @@
 import { ThaiReadingCue } from './ThaiReadingCue'
 import { nisitEnglishCoaching } from '../../content/nisitEnglishCoaching'
-import { applyStudentReadingVoice } from '../../lib/studentReadingVoice'
+import { speakStudentEnglish } from '../../lib/studentReadingVoice'
 import { useState } from 'react'
 import { nisitMeditationLessons } from '../../content/nisitPractice'
 import { guidingReadings } from '../../content/nisitGuidingScripts'
@@ -26,20 +26,8 @@ export function NisitVocabCards({
   const practicedIds = completion.completedIds
 
   const playSpeech = (id: string, text: string) => {
-    try {
-      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
-      window.speechSynthesis.cancel()
-      setSpeakingId(id)
-      const utterance = new SpeechSynthesisUtterance(text)
-      utterance.lang = 'en-US'
-      applyStudentReadingVoice(utterance)
-      utterance.rate = 0.9
-      utterance.onend = () => setSpeakingId(null)
-      utterance.onerror = () => setSpeakingId(null)
-      window.speechSynthesis.speak(utterance)
-    } catch {
-      setSpeakingId(null)
-    }
+    setSpeakingId(id)
+    if (!speakStudentEnglish(text, { onEnd: () => setSpeakingId(null), onError: () => setSpeakingId(null) })) setSpeakingId(null)
   }
 
 

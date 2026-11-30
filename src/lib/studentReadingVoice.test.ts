@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
-import { applyStudentReadingVoice, selectStudentReadingVoice } from './studentReadingVoice'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { applyStudentReadingVoice, selectStudentReadingVoice, studentReadingSentences, speakStudentEnglish, cancelStudentReading } from './studentReadingVoice'
 
 const voice = (name: string, lang = 'en-US', isDefault = false) =>
   ({ name, lang, default: isDefault, voiceURI: name, localService: true }) as SpeechSynthesisVoice
@@ -43,5 +43,55 @@ describe('student reading voice preference', () => {
   it('allows the browser fallback when English voices are not available', () => {
     expect(selectStudentReadingVoice([])).toBeUndefined()
     expect(selectStudentReadingVoice([voice('Thai voice', 'th-TH')])).toBeUndefined()
+  })
+})
+
+
+describe('gentle sentence reading', () => {
+  const synth = { speak: vi.fn(), cancel: vi.fn(), getVoices: vi.fn() }
+  let previous: PropertyDescriptor | undefined
+  beforeEach(() => {
+    previous = Object.getOwnPropertyDescriptor(window, 'speechSynthesis')
+    Object.defineProperty(window, 'speechSynthesis', { configurable:true, value:synth })
+    synth.speak.mockReset(); synth.cancel.mockReset(); synth.getVoices.mockReturnValue([voice('Microsoft Guy Online (Natural)')])
+    vi.stubGlobal('SpeechSynthesisUtterance', class { text: string; constructor(text: string) { this.text = text } })
+  })
+  afterEach(() => {
+    cancelStudentReading(); vi.unstubAllGlobals()
+    if (previous) Object.defineProperty(window, 'speechSynthesis', previous)
+    else Reflect.deleteProperty(window, 'speechSynthesis')
+  })
+  it('preserves clause punctuation and honorifics instead of chopping words or commas', () => {
+    expect(studentReadingSentences('Dr. Smith, please sit comfortably. Close your eyes gently.')).toEqual([
+      'Dr. Smith, please sit comfortably.', 'Close your eyes gently.',
+    ])
+    expect(studentReadingSentences('Take 2.5 minutes.\n\nThen relax.')).toEqual(['Take 2.5 minutes.', 'Then relax.'])
+  })
+  it('queues a stable male voice at a calm rate, and finishes only after the last sentence', () => {
+    const end = vi.fn()
+    expect(speakStudentEnglish('Please sit comfortably with your back straight. Close your eyes gently.', {onEnd:end})).toBe(true)
+    expect(synth.speak).toHaveBeenCalledTimes(2)
+    const first = synth.speak.mock.calls[0][0], last = synth.speak.mock.calls[1][0]
+    expect(first.voice.name).toBe('Microsoft Guy Online (Natural)')
+    expect(first.rate).toBe(.88); expect(first.pitch).toBe(1)
+    expect(first.voice).toBe(last.voice)
+    first.onend(); expect(end).not.toHaveBeenCalled()
+    last.onend(); expect(end).toHaveBeenCalledTimes(1)
+  })
+  it('ignores completion from a replaced reading and cancels remaining speech on error', () => {
+    const oldEnd = vi.fn(), error = vi.fn(), newEnd = vi.fn()
+    speakStudentEnglish('First sentence. Another sentence.', {onEnd:oldEnd})
+    const stale = synth.speak.mock.calls[1][0]
+    speakStudentEnglish('New reading.', {onError:error,onEnd:newEnd})
+    stale.onend(); expect(oldEnd).not.toHaveBeenCalled()
+    const current = synth.speak.mock.calls.at(-1)![0]
+    current.onerror(); expect(error).toHaveBeenCalledTimes(1)
+    current.onend(); expect(newEnd).not.toHaveBeenCalled()
+  })
+  it('keeps short vocabulary slightly quicker, and queues nothing for empty text', () => {
+    expect(speakStudentEnglish('  ')).toBe(false)
+    expect(synth.speak).not.toHaveBeenCalled()
+    speakStudentEnglish('inner peace')
+    expect(synth.speak.mock.calls[0][0].rate).toBe(.9)
   })
 })

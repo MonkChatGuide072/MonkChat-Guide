@@ -1,3 +1,4 @@
+import { PhonePhotoCard } from './PhonePhotoCard'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { thankYouMessages } from '../../content/nisitPractice'
 import { GuideIcon } from '../GuideIcon'
@@ -309,6 +310,7 @@ export function NisitThankYouCard({
             <ThankYouPostcard ref={postcardRef} visitor={effectiveVisitor} monk={cardMonkName} date={cardDate}
               message={selectedTemplate.en} translation={isEnglish ? undefined : selectedTemplate.th} palette={palette} />
           </div>
+          <PhonePhotoCard visitor={effectiveVisitor} monk={cardMonkName} date={cardDate} message={selectedTemplate.en} palette={palette} isEnglish={isEnglish} />
           <p className="postcard-download-note">{isEnglish ? 'A little memory from Ayutthaya · PNG 1600 × 1000' : 'ความทรงจำเล็ก ๆ จากอยุธยา · PNG 1600 × 1000'}</p>
 
           <button

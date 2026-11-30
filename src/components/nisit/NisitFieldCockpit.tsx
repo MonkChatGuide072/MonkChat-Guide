@@ -1,6 +1,6 @@
 import { ThaiReadingCue } from './ThaiReadingCue'
 import { fieldPhraseNotesEn } from '../../content/nisitEnglishCoaching'
-import { applyStudentReadingVoice } from '../../lib/studentReadingVoice'
+import { speakStudentEnglish } from '../../lib/studentReadingVoice'
 import { useState, useEffect } from 'react'
 import { GuideIcon } from '../GuideIcon'
 import { CompactFilters } from '../CompactFilters'
@@ -214,24 +214,8 @@ export function NisitFieldCockpit({
       )
       return
     }
-    try {
-      window.speechSynthesis.cancel()
-      setSpeakingPhraseId(phraseId)
-      setTimeout(() => {
-        const utterance = new SpeechSynthesisUtterance(text)
-        utterance.lang = 'en-US'
-        utterance.rate = 0.88
-        utterance.volume = 1.0
-
-        applyStudentReadingVoice(utterance)
-
-        utterance.onend = () => setSpeakingPhraseId(null)
-        utterance.onerror = () => setSpeakingPhraseId(null)
-        window.speechSynthesis.speak(utterance)
-      }, 50)
-    } catch {
-      setSpeakingPhraseId(null)
-    }
+    setSpeakingPhraseId(phraseId)
+    if (!speakStudentEnglish(text, { onEnd: () => setSpeakingPhraseId(null), onError: () => setSpeakingPhraseId(null) })) setSpeakingPhraseId(null)
   }
 
   const copyToClipboard = (phrase: QuickPhrase) => {
