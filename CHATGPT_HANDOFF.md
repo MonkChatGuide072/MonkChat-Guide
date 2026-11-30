@@ -1,3 +1,8 @@
+# Approved phone photo card and gentle reading release — 30 November 2026
+
+Owner authorized GitHub and production publication. Read docs/handoffs/PHONE-PHOTO-VOICE-RELEASE-2026-11-30.md. Full-screen responsive phone card for photographs (automatic landscape layout, hidden controls/editor, names/date/palette); gentle sentence-level male-voice preference across4 speech entry points. Existing PNG and recorded audio unchanged. Combined257tests44files/type/lint/build/diff and phone UI checks passed. Device-specific voice quality and fullscreen support still apply. Keep latest PWA freshness/migration fixes intact; do not copy old4194snapshot over main.
+
+---
 # Latest web release checks — 30 November 2026
 
 PWA freshness fix: online HTML is NetworkFirst with no browser-cache reuse; no index.html precache/fallback; integrated automatic PWA registration and update checks on open/return/online; no prompt per owner decision. HTML and sw.js revalidation headers set. Offline previously visited pages remain available. Do not restore the old bare registerSW.js/precached-index config from old preview4194. See docs/handoffs/WEB-FRESHNESS-2026-11-30.md. 249 tests42files/type/lint/build/diff and local A→B→offline simulation passed. Existing data/auth/visitor designs unchanged.

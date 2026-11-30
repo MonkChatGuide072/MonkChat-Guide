@@ -1,4 +1,4 @@
-import { applyStudentReadingVoice } from '../../lib/studentReadingVoice'
+import { speakStudentEnglish } from '../../lib/studentReadingVoice'
 import { NisitModuleArt } from './NisitModuleArt'
 import { useState, useMemo, useEffect } from 'react'
 import {
@@ -97,18 +97,7 @@ export function NisitInteractiveDrill({
 
   // Audio Speech Synthesis for question pronunciation
   const playVisitorAudio = (text: string) => {
-    try {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel()
-        const utterance = new SpeechSynthesisUtterance(text)
-        utterance.lang = 'en-US'
-        applyStudentReadingVoice(utterance)
-        utterance.rate = 0.92
-        window.speechSynthesis.speak(utterance)
-      }
-    } catch {
-      // Ignore if speech API is unavailable
-    }
+    speakStudentEnglish(text)
   }
 
   // Check Answer Handler

@@ -1,4 +1,4 @@
-import { applyStudentReadingVoice } from '../../lib/studentReadingVoice'
+import { speakStudentEnglish } from '../../lib/studentReadingVoice'
 import { useCallback, useEffect, useState } from 'react'
 import { supabaseClient } from '../../lib/supabase'
 import { usePracticeCompletion } from '../../lib/usePracticeCompletion'
@@ -38,20 +38,8 @@ export function NisitFlashcards({
   const masteredIds = completion.completedIds
 
   const playSpeech = (key: string, text: string) => {
-    try {
-      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
-      window.speechSynthesis.cancel()
-      setSpeakingKey(key)
-      const utterance = new SpeechSynthesisUtterance(text)
-      utterance.lang = 'en-US'
-      applyStudentReadingVoice(utterance)
-      utterance.rate = 0.9
-      utterance.onend = () => setSpeakingKey(null)
-      utterance.onerror = () => setSpeakingKey(null)
-      window.speechSynthesis.speak(utterance)
-    } catch {
-      setSpeakingKey(null)
-    }
+    setSpeakingKey(key)
+    if (!speakStudentEnglish(text, { onEnd: () => setSpeakingKey(null), onError: () => setSpeakingKey(null) })) setSpeakingKey(null)
   }
 
   const fetchVerifiedQA = useCallback(async () => {
