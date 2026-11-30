@@ -114,12 +114,12 @@ describe('Illustrated invitation chapter', () => {
     fireEvent.keyDown(root,{key:'2'}); expect(currentScene()).toBe('declined')
   })
 
-  it('supports English events and optional Thai translations while preserving the path on language change', () => {
+  it('keeps English events English-only while preserving the path on language change', () => {
     const {rerender}=render(<MonkChatStoryPlayer isEnglish />); start(); choose(0)
     expect(screen.getByText(invitationScenes.arrival.choices[0].reaction.en)).toBeInTheDocument()
     expect(screen.queryByText(invitationScenes.explain.choices[0].line.th)).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button',{name:'Thai translation: off'}))
-    expect(screen.getByText(invitationScenes.explain.choices[0].line.th)).toBeInTheDocument()
+    expect(screen.queryByRole('button',{name:/Thai translation/})).not.toBeInTheDocument()
+    expect(document.querySelector('dialog')?.textContent).not.toMatch(/[\u0E00-\u0E7F]/)
     rerender(<MonkChatStoryPlayer isEnglish={false} />)
     expect(currentScene()).toBe('explain')
     expect(screen.getByText(invitationScenes.explain.title.th)).toBeInTheDocument()

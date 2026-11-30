@@ -1,3 +1,4 @@
+import { ThaiReadingCue } from './ThaiReadingCue'
 import { useState } from 'react'
 import { nisitGuidingScripts, type GuidingParagraph } from '../../content/nisitGuidingScripts'
 import { MeditationGuideVisual } from '../MeditationGuideVisual'
@@ -10,14 +11,13 @@ interface Props { isEnglish: boolean; studentProfileId?: string; progressScope?:
 export function NisitGuidingLibrary({ isEnglish, studentProfileId, progressScope }: Props) {
   const [scriptId, setScriptId] = useState('basic')
   const [view, setView] = useState<'cards' | 'full'>('cards')
-  const [showReadings, setShowReadings] = useState(false)
   const script = nisitGuidingScripts.find(item => item.id === scriptId)!
   const label = (th: string, en: string) => isEnglish ? en : th
   function paragraphContent(paragraph: GuidingParagraph) {
     return <>
       <p className="guiding-line-en" lang="en">{paragraph.en}</p>
-      {showReadings && <p className="guiding-reading" data-reading lang="th">{paragraph.readingTh}</p>}
-      <p className="guiding-meaning" lang="th">{paragraph.th}</p>
+      <ThaiReadingCue isEnglish={isEnglish} reading={paragraph.readingTh} />
+      {!isEnglish && <p className="guiding-meaning" lang="th">{paragraph.th}</p>}
       {paragraph.pause && <p className="guiding-pause">{label('เว้นช่วงเงียบ ให้ผู้ฝึกพักอยู่กับความสบาย', 'Leave a quiet pause to rest with this ease.')}</p>}
     </>
   }
@@ -35,11 +35,9 @@ export function NisitGuidingLibrary({ isEnglish, studentProfileId, progressScope
         <button type="button" aria-pressed={view === 'cards'} onClick={() => setView('cards')}>{label('การ์ดฝึกทีละช่วง', 'Practice cards')}</button>
         <button type="button" aria-pressed={view === 'full'} onClick={() => setView('full')}>{label('บทเต็มในหน้าเดียว', 'Full script on one page')}</button>
       </div>
-      <button type="button" role="switch" aria-checked={showReadings} onClick={() => setShowReadings(!showReadings)} className="guiding-reading-switch"><span aria-hidden="true" className="guiding-switch-knob" />{label('แสดงคำอ่านไทย', 'Show Thai reading cues')}</button>
     </div>
-    {showReadings && <p className="guiding-reading-note">{label('คำอ่านไทยเป็นตัวช่วยโดยประมาณ ควรฟังเสียงภาษาอังกฤษประกอบเพื่อฝึกจังหวะและการออกเสียง', 'Thai reading cues are approximate. Listen to English speech as well to practise rhythm and pronunciation.')}</p>}
 
-    {view === 'cards' && scriptId === 'basic' ? <NisitVocabCards isEnglish={isEnglish} studentProfileId={studentProfileId} progressScope={progressScope} showReadings={showReadings} />
+    {view === 'cards' && scriptId === 'basic' ? <NisitVocabCards isEnglish={isEnglish} studentProfileId={studentProfileId} progressScope={progressScope} />
       : view === 'full' ? <article className="guiding-full-script" aria-label={label('บทนำนั่งฉบับเต็ม', 'Complete meditation script')}>
         <header><p className="guiding-kicker">{label('อ่านต่อเนื่อง', 'CONTINUOUS READING')}</p><h3>{isEnglish ? script.titleEn : script.titleTh}</h3></header>
         {script.paragraphs.map(paragraph => <section key={paragraph.id} className="guiding-full-paragraph"><h4>{isEnglish ? paragraph.titleEn : paragraph.titleTh}</h4>{paragraphContent(paragraph)}</section>)}

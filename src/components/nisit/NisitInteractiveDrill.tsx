@@ -1,3 +1,4 @@
+import { applyStudentReadingVoice } from '../../lib/studentReadingVoice'
 import { NisitModuleArt } from './NisitModuleArt'
 import { useState, useMemo, useEffect } from 'react'
 import {
@@ -101,6 +102,7 @@ export function NisitInteractiveDrill({
         window.speechSynthesis.cancel()
         const utterance = new SpeechSynthesisUtterance(text)
         utterance.lang = 'en-US'
+        applyStudentReadingVoice(utterance)
         utterance.rate = 0.92
         window.speechSynthesis.speak(utterance)
       }
@@ -237,13 +239,13 @@ export function NisitInteractiveDrill({
           <table className="w-full text-left text-xs sm:text-sm">
             <thead className="bg-stone-50 text-brand-maroon border-b border-brand-border">
               <tr>
-                <th className="p-3 font-semibold">วัน-เวลา</th>
-                <th className="p-3 font-semibold">รหัสพระนิสิต</th>
-                <th className="p-3 font-semibold">หมวดการฝึก</th>
-                <th className="p-3 font-semibold text-center">จำนวนข้อ</th>
-                <th className="p-3 font-semibold text-center">ตอบถูก</th>
-                <th className="p-3 font-semibold text-center">คะแนน (%)</th>
-                <th className="p-3 font-semibold text-center">เวลาที่ใช้</th>
+                <th className="p-3 font-semibold">{isEnglish ? 'Date / Time' : 'วัน-เวลา'}</th>
+                <th className="p-3 font-semibold">{isEnglish ? 'Student ID' : 'รหัสพระนิสิต'}</th>
+                <th className="p-3 font-semibold">{isEnglish ? 'Category' : 'หมวดการฝึก'}</th>
+                <th className="p-3 font-semibold text-center">{isEnglish ? 'Questions' : 'จำนวนข้อ'}</th>
+                <th className="p-3 font-semibold text-center">{isEnglish ? 'Correct' : 'ตอบถูก'}</th>
+                <th className="p-3 font-semibold text-center">{isEnglish ? 'Score (%)' : 'คะแนน (%)'}</th>
+                <th className="p-3 font-semibold text-center">{isEnglish ? 'Duration' : 'เวลาที่ใช้'}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-brand-border/60 text-brand-text">
@@ -258,7 +260,7 @@ export function NisitInteractiveDrill({
                   <tr key={rec.id} className="hover:bg-stone-50/60 transition-colors">
                     <td className="p-3 tabular-nums text-brand-muted">{rec.dateFormatted}</td>
                     <td className="p-3 font-medium text-brand-maroon">{rec.studentCode}</td>
-                    <td className="p-3">{rec.categoryTitle}</td>
+                    <td className="p-3">{isEnglish ? (DRILL_CATEGORIES.find(cat => cat.titleTh === rec.categoryTitle)?.titleEn ?? 'Practice') : rec.categoryTitle}</td>
                     <td className="p-3 text-center tabular-nums">{rec.totalQuestions}</td>
                     <td className="p-3 text-center tabular-nums text-brand-maroon font-semibold">{rec.correctCount}</td>
                     <td className="p-3 text-center tabular-nums font-bold">
@@ -268,7 +270,7 @@ export function NisitInteractiveDrill({
                         {rec.scorePercent}%
                       </span>
                     </td>
-                    <td className="p-3 text-center tabular-nums text-brand-muted">{rec.timeSpentSeconds} วินาที</td>
+                    <td className="p-3 text-center tabular-nums text-brand-muted">{rec.timeSpentSeconds} {isEnglish ? 'seconds' : 'วินาที'}</td>
                   </tr>
                 ))
               )}
@@ -301,7 +303,7 @@ export function NisitInteractiveDrill({
               : (isEnglish ? 'Review Recommended' : 'ควรฝึกซ้อมทบทวนเพิ่มเติม')}
           </span>
           <h2 className="mt-3 font-serif text-2xl sm:text-3xl font-bold text-brand-maroon">
-            {isHighPassing ? 'ยอดเยี่ยมมากครับ พระคุณเจ้า' : 'การฝึกซ้อมเสร็จสิ้น'}
+            {isHighPassing ? (isEnglish ? 'Well done!' : 'ยอดเยี่ยมมากครับ พระคุณเจ้า') : (isEnglish ? 'Practice complete' : 'การฝึกซ้อมเสร็จสิ้น')}
           </h2>
           <p className="mt-1 text-sm text-brand-muted">
             {isEnglish
@@ -313,17 +315,17 @@ export function NisitInteractiveDrill({
         {/* Score Ring Summary */}
         <div className="p-4 rounded-xl bg-stone-50 border border-brand-border flex items-center justify-around">
           <div>
-            <span className="text-xs text-brand-muted block">คะแนนความแม่นยำ</span>
+            <span className="text-xs text-brand-muted block">{isEnglish ? 'Accuracy' : 'คะแนนความแม่นยำ'}</span>
             <span className="text-2xl font-bold text-brand-maroon tabular-nums">{finalScore}%</span>
           </div>
           <div className="h-8 w-px bg-brand-border"></div>
           <div>
-            <span className="text-xs text-brand-muted block">ระดับสติที่เหลือ</span>
+            <span className="text-xs text-brand-muted block">{isEnglish ? 'Mindfulness remaining' : 'ระดับสติที่เหลือ'}</span>
             <span className="text-2xl font-bold text-brand-gold tabular-nums">{mindfulnessLotuses}/3</span>
           </div>
           <div className="h-8 w-px bg-brand-border"></div>
           <div>
-            <span className="text-xs text-brand-muted block">ประวัติในเครื่อง</span>
+            <span className="text-xs text-brand-muted block">{isEnglish ? 'Device history' : 'ประวัติในเครื่อง'}</span>
             <span className="text-xs font-semibold text-emerald-800 mt-1 block">{recordSaved ? (isEnglish ? 'Saved' : 'บันทึกแล้ว') : (isEnglish ? 'Not saved — storage unavailable' : 'ยังไม่บันทึก — พื้นที่จัดเก็บไม่พร้อม')}</span>
           </div>
         </div>
@@ -397,7 +399,7 @@ export function NisitInteractiveDrill({
         </div>
 
         <div className="text-right text-[11px] text-brand-muted font-mono">
-          ข้อ {currentQuestionIndex + 1} จาก {categoryQuestions.length}
+          {isEnglish ? 'Question' : 'ข้อ'} {currentQuestionIndex + 1} {isEnglish ? 'of' : 'จาก'} {categoryQuestions.length}
         </div>
 
         {/* Visitor Question Scenario Card */}
@@ -414,7 +416,7 @@ export function NisitInteractiveDrill({
                 type="button"
                 onClick={() => playVisitorAudio(currentQuestion.visitor.questionEn)}
                 className="inline-flex items-center gap-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 text-xs px-2.5 py-1 rounded-full cursor-pointer transition-colors"
-                title="ฟังเสียงอ่านภาษาอังกฤษ"
+                title={isEnglish ? 'Listen to English pronunciation' : 'ฟังเสียงอ่านภาษาอังกฤษ'}
               >
                 <GuideIcon name="play" className="h-3 w-3 text-brand-maroon" />
                 <span>{isEnglish ? 'Listen' : 'ฟังเสียง'}</span>
@@ -424,9 +426,9 @@ export function NisitInteractiveDrill({
             <p className="font-serif text-base sm:text-lg font-semibold text-brand-maroon leading-snug">
               “{currentQuestion.visitor.questionEn}”
             </p>
-            <p className="text-xs text-brand-muted pt-1 border-t border-brand-border/60">
+            {!isEnglish && <p className="text-xs text-brand-muted pt-1 border-t border-brand-border/60">
               ({currentQuestion.visitor.questionTh})
-            </p>
+            </p>}
           </div>
         </div>
 
@@ -437,7 +439,7 @@ export function NisitInteractiveDrill({
               ? (isEnglish ? 'Arrange the English word tiles to construct a polite Dhamma response:' : 'แตะเรียงคำภาษาอังกฤษด้านล่างให้เป็นประโยคที่ถูกต้องตามพระวินัยและสุภาพ:')
               : (isEnglish ? 'Select the most polite and doctrinally accurate response:' : 'เลือกคำตอบที่ถูกต้องตามพระธรรมวินัยและสุภาพเป็นสากลที่สุด:')}
           </p>
-          {isScramble && currentQuestion.scramblePromptTh && (
+          {!isEnglish && isScramble && currentQuestion.scramblePromptTh && (
             <p className="text-xs sm:text-sm font-medium text-brand-maroon mt-1 bg-brand-gold-soft/80 p-3 rounded-xl border border-brand-gold/30">
               {currentQuestion.scramblePromptTh}
             </p>
@@ -471,9 +473,9 @@ export function NisitInteractiveDrill({
                     <p className="text-sm font-medium text-brand-text leading-snug">
                       “{option.textEn}”
                     </p>
-                    <p className="text-xs text-brand-muted mt-1">
+                    {!isEnglish && <p className="text-xs text-brand-muted mt-1">
                       ({option.textTh})
-                    </p>
+                    </p>}
                   </div>
                 </button>
               )
@@ -502,7 +504,7 @@ export function NisitInteractiveDrill({
                       }
                     }}
                     className="bg-white hover:bg-stone-100 text-brand-maroon font-medium text-xs sm:text-sm px-3 py-1.5 rounded-lg border border-brand-border shadow-2xs cursor-pointer transition-all active:scale-95"
-                    title="แตะเพื่อนำคำนี้ออก"
+                    title={isEnglish ? 'Remove this word' : 'แตะเพื่อนำคำนี้ออก'}
                   >
                     <span>{token}</span>
                   </button>
@@ -590,7 +592,7 @@ export function NisitInteractiveDrill({
               {isEnglish ? currentQuestion.explanationEn : currentQuestion.explanationTh}
             </p>
 
-            {currentQuestion.vinayaFocusTh && (
+            {!isEnglish && currentQuestion.vinayaFocusTh && (
               <p className="text-xs font-medium text-brand-maroon border-t border-brand-border/60 pt-2 flex items-center gap-1.5">
                 <GuideIcon name="book" className="h-3.5 w-3.5 text-brand-gold" />
                 <span>{isEnglish ? 'Vinaya Context: ' : 'หลักธรรมวินัยที่เกี่ยวข้อง: '} {currentQuestion.vinayaFocusTh}</span>
@@ -682,8 +684,8 @@ export function NisitInteractiveDrill({
               <div className="pt-3 border-t border-brand-border/60 flex items-center justify-between">
                 <span className="text-xs text-brand-muted">
                   {catStat.sessions > 0
-                    ? `ฝึกแล้ว ${catStat.sessions} รอบ (เฉลี่ย ${catStat.avgScore}%)`
-                    : 'ยังไม่เคยฝึก'}
+                    ? (isEnglish ? `${catStat.sessions} sessions (average ${catStat.avgScore}%)` : `ฝึกแล้ว ${catStat.sessions} รอบ (เฉลี่ย ${catStat.avgScore}%)`)
+                    : (isEnglish ? 'Not practiced yet' : 'ยังไม่เคยฝึก')}
                 </span>
 
                 <button

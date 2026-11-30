@@ -13,6 +13,7 @@ import { nisitTrainingModules, type NisitTab } from '../content/nisitTrainingMod
 import '../components/nisit/NisitTraining.css'
 import '../components/nisit/NisitTrainingColor.css'
 import '../components/nisit/NisitPracticeScenes.css'
+import '../components/nisit/NisitPracticeModes.css'
 import { NisitModuleArt } from '../components/nisit/NisitModuleArt'
 import { NisitGuidingLibrary } from '../components/nisit/NisitGuidingLibrary'
 import { NisitAudioTeleprompter } from '../components/nisit/NisitAudioTeleprompter'
@@ -39,6 +40,8 @@ export function NisitPracticePage() {
   const { i18n } = useTranslation()
   const isEnglish = (i18n.resolvedLanguage || i18n.language || 'th').startsWith('en')
   const { session, profile: authProfile, signOut } = useAuth()
+  // Prime browsers that populate installed voices asynchronously; selection is refreshed per click.
+  useEffect(() => { window.speechSynthesis?.getVoices?.() }, [])
 
   const isSignedStudent = Boolean(session && authProfile?.is_active && authProfile.role === 'student')
   const isSignedCmsStaff = Boolean(
@@ -263,7 +266,7 @@ export function NisitPracticePage() {
                   </span>
                   {authProfile.student_code && (
                     <span className="font-mono text-[11px] bg-brand-gold-soft/90 border border-brand-gold/40 px-2 py-0.5 rounded text-brand-maroon font-bold tabular-nums">
-                      รหัส {authProfile.student_code}
+                      {isEnglish ? 'ID' : 'รหัส'} {authProfile.student_code}
                     </span>
                   )}
                   <span className="text-stone-300">|</span>
@@ -317,7 +320,7 @@ export function NisitPracticePage() {
                   <span>📱</span>
                   <span className="font-semibold text-amber-950">{localProfile.fullName}</span>
                   <span className="font-mono text-[11px] bg-white px-2 py-0.5 rounded border border-amber-200 font-bold text-brand-maroon tabular-nums">
-                    รหัส {parsedCurrentId.code}
+                    {isEnglish ? 'ID' : 'รหัส'} {parsedCurrentId.code}
                   </span>
                   <span className="text-stone-300">|</span>
                   <span className="text-[11px] text-amber-900/80 hidden sm:inline">
@@ -352,7 +355,7 @@ export function NisitPracticePage() {
                   to={authProfile?.role === 'owner' ? '/admin/students' : '/admin'}
                   className="min-h-8 inline-flex items-center rounded-full bg-brand-gold-soft border border-brand-gold/40 px-3 text-xs font-medium text-brand-maroon"
                 >
-                  {authProfile?.role === 'owner' ? 'จัดการรุ่นนิสิต' : 'กลับสู่ CMS'}
+                  {authProfile?.role === 'owner' ? (isEnglish ? 'Manage students' : 'จัดการรุ่นนิสิต') : (isEnglish ? 'Back to CMS' : 'กลับสู่ CMS')}
                 </Link>
                 <button
                   type="button"
@@ -553,7 +556,7 @@ export function NisitPracticePage() {
             <div className="space-y-5">
               {/* Mode Switcher: Story Simulation vs 14 Scenario Drills */}
               <div className="flex flex-wrap items-center justify-between gap-3 p-2.5 bg-gradient-to-r from-[#FAF6EE] to-[#F5ECE0] rounded-2xl border border-brand-gold/30">
-                <div className="flex items-center gap-1.5 p-1 bg-white rounded-xl border border-stone-200 shadow-2xs">
+                <div className="training-drill-modes flex items-center gap-1.5 p-1 bg-white rounded-xl border border-stone-200 shadow-2xs">
                   <button
                     type="button"
                     onClick={() => setDrillSubMode('story')}
@@ -582,7 +585,8 @@ export function NisitPracticePage() {
                         : 'text-stone-600 hover:text-stone-900 hover:bg-stone-50'
                     }`}
                   >
-                    <span>🎯 {isEnglish ? '14 Question Drills' : 'ข้อสอบ 14 สถานการณ์'}</span>
+                    <img className="training-quiz-art" src="/images/nisit-banners/quiz-choice-v1.webp" width={48} height={48} alt="" />
+                    <span>{isEnglish ? '14 Question Drills' : 'ข้อสอบ 14 สถานการณ์'}</span>
                   </button>
                 </div>
 

@@ -40,6 +40,16 @@ describe('NisitInteractiveDrill Component', () => {
     vi.restoreAllMocks()
   })
 
+  it('keeps English questions, answers, feedback and history free of Thai', () => {
+    const {container} = render(<NisitInteractiveDrill isEnglish studentCode="" studentName="" />)
+    fireEvent.click(screen.getAllByRole('button',{name:'Start Drill'})[0])
+    expect(container.textContent).not.toMatch(/[\u0E00-\u0E7F]/)
+    const option = screen.getByText(/Shaving/).closest('button')!
+    fireEvent.click(option)
+    fireEvent.click(screen.getByRole('button',{name:/Check Answer/i}))
+    expect(container.textContent).not.toMatch(/[\u0E00-\u0E7F]/)
+  })
+
   it('renders all 4 drill categories in the lobby', () => {
     render(<NisitInteractiveDrill isEnglish={false} studentCode="6611018" studentName="พระมหาอมรเทพ" />)
 

@@ -1,3 +1,4 @@
+import { applyStudentReadingVoice } from '../../lib/studentReadingVoice'
 import { useCallback, useEffect, useState } from 'react'
 import { supabaseClient } from '../../lib/supabase'
 import { usePracticeCompletion } from '../../lib/usePracticeCompletion'
@@ -43,6 +44,7 @@ export function NisitFlashcards({
       setSpeakingKey(key)
       const utterance = new SpeechSynthesisUtterance(text)
       utterance.lang = 'en-US'
+      applyStudentReadingVoice(utterance)
       utterance.rate = 0.9
       utterance.onend = () => setSpeakingKey(null)
       utterance.onerror = () => setSpeakingKey(null)
@@ -198,14 +200,14 @@ export function NisitFlashcards({
                   type="button"
                   onClick={() => playSpeech(`q-${current.id}`, enRow.question)}
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-gold-soft hover:bg-brand-gold/30 text-brand-maroon border border-brand-gold/40 transition-all active:scale-95 cursor-pointer shrink-0 shadow-2xs"
-                  title="ฟังเสียงอ่านคำถาม"
+                  title={isEnglish ? 'Listen to the question' : 'ฟังเสียงอ่านคำถาม'}
                 >
                   <GuideIcon name="play" className="h-3 w-3 text-brand-maroon" />
                   <span>{speakingKey === `q-${current.id}` ? (isEnglish ? 'Reading...' : 'กำลังอ่าน...') : (isEnglish ? 'Listen' : 'ฟังคำถาม')}</span>
                 </button>
               </div>
             )}
-            {thRow && (
+            {!isEnglish && thRow && (
               <p className="text-sm leading-6 text-brand-muted">
                 คำแปลไทย: {thRow.question}
               </p>
@@ -248,7 +250,7 @@ export function NisitFlashcards({
                       type="button"
                       onClick={() => playSpeech(`a-${current.id}`, enRow.short_answer)}
                       className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/80 hover:bg-white text-brand-maroon border border-brand-gold/40 transition-all active:scale-95 cursor-pointer shadow-2xs"
-                      title="ฟังเสียงอ่านคำตอบ"
+                      title={isEnglish ? "Listen to the answer" : "ฟังเสียงอ่านคำตอบ"}
                     >
                       <GuideIcon name="play" className="h-2.5 w-2.5 text-brand-maroon" />
                       <span>{speakingKey === `a-${current.id}` ? (isEnglish ? 'Reading...' : 'กำลังอ่าน...') : (isEnglish ? 'Listen' : 'ฟังคำตอบ')}</span>
@@ -262,7 +264,7 @@ export function NisitFlashcards({
                   )}
                 </div>
               )}
-              {thRow && (
+              {!isEnglish && thRow && (
                 <div className={enRow ? 'border-t border-brand-border pt-4' : ''}>
                   <p className="text-xs font-medium text-brand-maroon">ความหมายภาษาไทย</p>
                   <p className="mt-1 text-sm leading-6 text-brand-text">{thRow.short_answer}</p>

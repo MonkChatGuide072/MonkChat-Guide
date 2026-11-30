@@ -1,3 +1,6 @@
+import { ThaiReadingCue } from './ThaiReadingCue'
+import { fieldPhraseNotesEn } from '../../content/nisitEnglishCoaching'
+import { applyStudentReadingVoice } from '../../lib/studentReadingVoice'
 import { useState, useEffect } from 'react'
 import { GuideIcon } from '../GuideIcon'
 import { CompactFilters } from '../CompactFilters'
@@ -220,19 +223,7 @@ export function NisitFieldCockpit({
         utterance.rate = 0.88
         utterance.volume = 1.0
 
-        // Select English voice if available
-        const voices = window.speechSynthesis.getVoices()
-        const enVoice =
-          voices.find(
-            (v) =>
-              v.lang.startsWith('en') &&
-              (v.name.includes('Natural') ||
-                v.name.includes('Google') ||
-                v.name.includes('Samantha') ||
-                v.name.includes('David') ||
-                v.name.includes('Zira')),
-          ) || voices.find((v) => v.lang.startsWith('en'))
-        if (enVoice) utterance.voice = enVoice
+        applyStudentReadingVoice(utterance)
 
         utterance.onend = () => setSpeakingPhraseId(null)
         utterance.onerror = () => setSpeakingPhraseId(null)
@@ -355,7 +346,7 @@ export function NisitFieldCockpit({
                 type="text"
                 value={visitorCountry}
                 onChange={(e) => setVisitorCountry(e.target.value)}
-                placeholder="เช่น เยอรมนี, ฝรั่งเศส, ญี่ปุ่น"
+                placeholder={isEnglish ? 'e.g. Germany, France, Japan' : 'เช่น เยอรมนี, ฝรั่งเศส, ญี่ปุ่น'}
                 className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 text-sm focus:border-brand-gold outline-none"
               />
             </div>
@@ -367,7 +358,7 @@ export function NisitFieldCockpit({
                 type="text"
                 value={visitorName}
                 onChange={(e) => setVisitorName(e.target.value)}
-                placeholder="เช่น Michael, Sarah"
+                placeholder={isEnglish ? 'e.g. Michael, Sarah' : 'เช่น Michael, Sarah'}
                 className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 text-sm focus:border-brand-gold outline-none"
               />
             </div>
@@ -382,7 +373,7 @@ export function NisitFieldCockpit({
               rows={3}
               value={questionText}
               onChange={(e) => setQuestionText(e.target.value)}
-              placeholder="เช่น What does Buddhism teach about artificial intelligence having a soul?"
+              placeholder={isEnglish ? 'e.g. What does Buddhism teach about artificial intelligence having a soul?' : 'เช่น What does Buddhism teach about artificial intelligence having a soul?'}
               className="w-full rounded-xl border border-brand-border bg-white p-3 text-sm focus:border-brand-gold outline-none"
             />
           </div>
@@ -395,7 +386,7 @@ export function NisitFieldCockpit({
               type="text"
               value={questionNotes}
               onChange={(e) => setQuestionNotes(e.target.value)}
-              placeholder="เช่น โยมถามเรื่องจิตวิญญาณของ AI อาตมาไม่แน่ใจว่าจะอธิบายขันธ์ 5 เชื่อมโยงอย่างไร"
+              placeholder={isEnglish ? 'e.g. A visitor asked about AI and I was unsure how to explain it.' : 'เช่น โยมถามเรื่องจิตวิญญาณของ AI อาตมาไม่แน่ใจว่าจะอธิบายขันธ์ 5 เชื่อมโยงอย่างไร'}
               className="w-full min-h-11 rounded-xl border border-brand-border bg-white px-3 text-sm focus:border-brand-gold outline-none"
             />
           </div>
@@ -429,7 +420,7 @@ export function NisitFieldCockpit({
             </h3>
             <p className="text-xs text-brand-muted">
               {isEnglish
-                ? 'Ready-to-speak phrases with phonetic pronunciation and full-screen card mode.'
+                ? 'Ready-to-speak phrases with audio and full-screen visitor cards.'
                 : 'ประโยคภาษาอังกฤษพร้อมคำอ่านภาษาไทย กดฟังเสียงอ่าน หรือเปิดการ์ดแสดงผลเต็มจอเพื่อยื่นให้ผู้มาเยือนอ่าน'}
             </p>
           </div>
@@ -484,9 +475,9 @@ export function NisitFieldCockpit({
                       type="button"
                       onClick={() => setExpandedPhrase(phrase)}
                       className="px-2.5 py-1 rounded-lg bg-brand-gold-soft hover:bg-brand-gold/30 text-brand-maroon border border-brand-gold/40 text-xs font-semibold cursor-pointer transition-all active:scale-95 shadow-2xs"
-                      title="ขยายตัวหนังสือเต็มจอเพื่อยื่นให้โยมดู"
+                      title={isEnglish ? 'Show a full-screen card' : 'ขยายตัวหนังสือเต็มจอเพื่อยื่นให้โยมดู'}
                     >
-                      📱 ยื่นให้อ่าน
+                      {isEnglish ? '📱 Show card' : '📱 ยื่นให้อ่าน'}
                     </button>
                     <button
                       type="button"
@@ -496,17 +487,17 @@ export function NisitFieldCockpit({
                           ? 'bg-brand-gold text-stone-900 border border-brand-gold font-semibold'
                           : 'bg-stone-100 hover:bg-stone-200 text-brand-maroon border border-brand-border'
                       }`}
-                      title="กดฟังเสียงอ่านภาษาอังกฤษ"
+                      title={isEnglish ? 'Listen to English pronunciation' : 'กดฟังเสียงอ่านภาษาอังกฤษ'}
                     >
-                      {speakingPhraseId === phrase.id ? '🔊 กำลังอ่าน...' : '🔊 ฟังเสียง'}
+                      {speakingPhraseId === phrase.id ? (isEnglish ? '🔊 Reading...' : '🔊 กำลังอ่าน...') : (isEnglish ? '🔊 Listen' : '🔊 ฟังเสียง')}
                     </button>
                     <button
                       type="button"
                       onClick={() => copyToClipboard(phrase)}
                       className="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-brand-muted border border-brand-border text-xs font-medium cursor-pointer transition-all active:scale-95"
-                      title="คัดลอกข้อความ"
+                      title={isEnglish ? 'Copy text' : 'คัดลอกข้อความ'}
                     >
-                      {copiedId === phrase.id ? '✓ คัดลอกแล้ว' : 'คัดลอก'}
+                      {copiedId === phrase.id ? (isEnglish ? '✓ Copied' : '✓ คัดลอกแล้ว') : (isEnglish ? 'Copy' : 'คัดลอก')}
                     </button>
                   </div>
                 </div>
@@ -515,17 +506,15 @@ export function NisitFieldCockpit({
                   “{phrase.textEn}”
                 </p>
 
-                <p className="text-xs text-brand-muted leading-relaxed">
+                {!isEnglish && <p className="text-xs text-brand-muted leading-relaxed">
                   {phrase.textTh}
-                </p>
+                </p>}
 
-                <p className="text-xs font-mono text-brand-maroon bg-stone-50 p-2.5 rounded-xl border border-brand-border/60">
-                  คำอ่าน: {phrase.phoneticTh}
-                </p>
+                <ThaiReadingCue isEnglish={isEnglish} reading={phrase.phoneticTh} />
               </div>
 
               <div className="pt-2.5 border-t border-brand-border/50 text-[11px] text-brand-muted">
-                <span className="font-medium text-brand-maroon">บริบทการใช้:</span> {phrase.notesTh}
+                <span className="font-medium text-brand-maroon">{isEnglish ? 'Context:' : 'บริบทการใช้:'}</span> {isEnglish ? fieldPhraseNotesEn[phrase.id] : phrase.notesTh}
               </div>
             </div>
           ))}
@@ -539,17 +528,17 @@ export function NisitFieldCockpit({
             <h3 className="font-serif text-base font-bold text-brand-maroon">
               {isEnglish ? 'Questions saved on this device' : 'ประวัติคำถามที่จดบันทึกไว้ในเครื่อง'}
             </h3>
-            <span className="text-xs text-brand-muted tabular-nums">{loggedQuestions.length} คำถาม</span>
+            <span className="text-xs text-brand-muted tabular-nums">{loggedQuestions.length} {isEnglish ? 'questions' : 'คำถาม'}</span>
           </div>
 
           <div className="overflow-x-auto rounded-xl border border-brand-border bg-stone-50/50">
             <table className="w-full text-left text-xs">
               <thead className="bg-stone-100/70 border-b border-brand-border text-brand-maroon uppercase">
                 <tr>
-                  <th className="py-2.5 px-3 font-semibold">เวลา</th>
-                  <th className="py-2.5 px-3 font-semibold">สัญชาติ / ชื่อ</th>
-                  <th className="py-2.5 px-3 font-semibold">คำถามที่ถาม</th>
-                  <th className="py-2.5 px-3 font-semibold">สถานะ</th>
+                  <th className="py-2.5 px-3 font-semibold">{isEnglish ? 'Time' : 'เวลา'}</th>
+                  <th className="py-2.5 px-3 font-semibold">{isEnglish ? 'Country / Name' : 'สัญชาติ / ชื่อ'}</th>
+                  <th className="py-2.5 px-3 font-semibold">{isEnglish ? 'Question' : 'คำถามที่ถาม'}</th>
+                  <th className="py-2.5 px-3 font-semibold">{isEnglish ? 'Status' : 'สถานะ'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-brand-border/60">
@@ -562,7 +551,7 @@ export function NisitFieldCockpit({
                     <td className="py-2.5 px-3 max-w-xs truncate text-brand-text">{q.questionText}</td>
                     <td className="py-2.5 px-3 whitespace-nowrap">
                       <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 border border-amber-200">
-                        เก็บในเครื่อง
+                        {isEnglish ? 'Saved on this device' : 'เก็บในเครื่อง'}
                       </span>
                     </td>
                   </tr>
@@ -589,7 +578,7 @@ export function NisitFieldCockpit({
                 type="button"
                 onClick={() => setExpandedPhrase(null)}
                 className="tourist-phrase-dismiss w-9 h-9 shrink-0 rounded-full flex items-center justify-center cursor-pointer transition-colors"
-                title="ปิดหน้าต่างการ์ด"
+                title={isEnglish ? 'Close card' : 'ปิดหน้าต่างการ์ด'}
               >
                 ✕
               </button>
@@ -599,21 +588,21 @@ export function NisitFieldCockpit({
               <p className="tourist-phrase-english font-serif text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight tracking-wide text-pretty uppercase">
                 “{expandedPhrase.textEn}”
               </p>
-              <p className="tourist-phrase-thai text-xs sm:text-sm italic pt-2">
+              {!isEnglish && <p className="tourist-phrase-thai text-xs sm:text-sm italic pt-2">
                 ({expandedPhrase.textTh})
-              </p>
+              </p>}
             </div>
 
             <div className="tourist-phrase-footer flex flex-wrap items-center justify-between gap-3 border-t pt-4">
               <span className="tourist-phrase-hint text-xs">
-                ยื่นหน้าจอนี้ให้นักท่องเที่ยวชาวต่างชาติอ่านได้ทันที
+                {isEnglish ? 'Show this screen to your visitor.' : 'ยื่นหน้าจอนี้ให้นักท่องเที่ยวชาวต่างชาติอ่านได้ทันที'}
               </span>
               <button
                 type="button"
                 onClick={() => setExpandedPhrase(null)}
                 className="tourist-phrase-done min-h-11 rounded-xl px-5 text-sm font-bold cursor-pointer transition-colors"
               >
-                ปิดหน้าต่างการ์ด
+                {isEnglish ? 'Close card' : 'ปิดหน้าต่างการ์ด'}
               </button>
             </div>
           </div>

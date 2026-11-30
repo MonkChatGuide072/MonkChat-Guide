@@ -1,3 +1,10 @@
+# Current approved release — 30 November 2026
+
+Owner authorized production and GitHub publication of the latest student improvements. Read docs/handoffs/STUDENT-POLISH-RELEASE-2026-11-30.md. Cream/pastel flowing garden thank-you postcard is landscape1600×1000 in preview and PNG; student EN hides Thai, TH reading cues are opt-in; mobile text is full-width with controls below; male English voices preferred when available; banners and quiz illustration updated. 246 tests40files/types/lint/build/diff passed. Existing metadata/OG, visitor flow, database/auth and dependencies preserved. Fetch main before editing; no force push or restoring older snapshots.
+
+---
+Previous release history:
+
 # MonkChat Guide — approved release, 28 November 2026
 
 Owner approved publishing the complete verified Codex preview to GitHub and production. This release restores the approved eight-chapter branching story game and mobile navigation that stale c874461 had replaced, and includes the latest student UI changes.
