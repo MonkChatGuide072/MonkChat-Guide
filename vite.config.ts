@@ -52,6 +52,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,ico,png,svg,json}'],
         globIgnores: ['**/*.{mp3,wav,m4a,ogg,flac}', '**/audio/**'],
         cleanupOutdatedCaches: true,
+        importScripts: ['/app-release-refresh.js'],
         // Online document requests must reach the current release, not precached index.html.
         navigateFallback: null,
         runtimeCaching: [{
