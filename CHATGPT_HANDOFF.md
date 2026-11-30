@@ -1,3 +1,8 @@
+# Latest web release checks — 30 November 2026
+
+PWA freshness fix: online HTML is NetworkFirst with no browser-cache reuse; no index.html precache/fallback; integrated automatic PWA registration and update checks on open/return/online; no prompt per owner decision. HTML and sw.js revalidation headers set. Offline previously visited pages remain available. Do not restore the old bare registerSW.js/precached-index config from old preview4194. See docs/handoffs/WEB-FRESHNESS-2026-11-30.md. 249 tests42files/type/lint/build/diff and local A→B→offline simulation passed. Existing data/auth/visitor designs unchanged.
+
+---
 # Current approved release — 30 November 2026
 
 Owner authorized production and GitHub publication of the latest student improvements. Read docs/handoffs/STUDENT-POLISH-RELEASE-2026-11-30.md. Cream/pastel flowing garden thank-you postcard is landscape1600×1000 in preview and PNG; student EN hides Thai, TH reading cues are opt-in; mobile text is full-width with controls below; male English voices preferred when available; banners and quiz illustration updated. 246 tests40files/types/lint/build/diff passed. Existing metadata/OG, visitor flow, database/auth and dependencies preserved. Fetch main before editing; no force push or restoring older snapshots.
