@@ -24,6 +24,6 @@ describe('Postcard text and personalized artwork', () => {
     expect(container.querySelector('script')).toBeNull()
     expect(container.textContent).toContain('<script>alert(1)</script>')
     expect(container.textContent).toContain('Guided by A & B')
-    expect(container.querySelector('svg')).toHaveAttribute('viewBox', '0 0 1200 1500')
+    expect(container.querySelector('svg')).toHaveAttribute('viewBox', '0 0 1600 1000')
   })
 })

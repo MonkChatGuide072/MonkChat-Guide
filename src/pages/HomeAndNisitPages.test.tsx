@@ -183,6 +183,15 @@ describe('Phase 1 Home, Visit and Nisit routes', () => {
 
   afterEach(cleanup)
 
+  it.each(['vocab', 'drills', 'cockpit', 'videos', 'cards'])('shows only English in student module %s', async (tab) => {
+    await i18n.changeLanguage('en')
+    const {container} = renderWithRouter(<NisitPracticePage />, [`/nisit?tab=${tab}`])
+    await waitFor(() => expect(container.querySelector('h1')).toBeTruthy())
+    fireEvent.click(container.querySelector(`#tab-${tab}`)!)
+    expect(container.querySelector(`#panel-${tab}`)).toBeTruthy()
+    expect(container.textContent).not.toMatch(/[\u0E00-\u0E7F]/)
+  })
+
   it('HomeOverviewPage unifies / and /visit without exposing /nisit publicly to visitors', async () => {
     const { container } = renderWithRouter(<HomeOverviewPage />)
     expect(screen.getByRole('heading', { name: /เลือกภาษา \/ Choose language/i })).toBeInTheDocument()

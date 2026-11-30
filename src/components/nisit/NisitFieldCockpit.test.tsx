@@ -49,6 +49,17 @@ describe('NisitFieldCockpit Component', () => {
     vi.restoreAllMocks()
   })
 
+  it('hides reading cues by default and removes Thai when switching to English, including visitor cards', () => {
+    const {container, rerender} = render(<NisitFieldCockpit isEnglish={false} studentCode="" studentName="" />)
+    expect(container.querySelectorAll('[data-reading]')).toHaveLength(0)
+    fireEvent.click(screen.getAllByRole('button',{name:'แสดงคำอ่าน'})[0])
+    expect(container.querySelectorAll('[data-reading]')).toHaveLength(1)
+    rerender(<NisitFieldCockpit isEnglish studentCode="" studentName="" />)
+    expect(container.textContent).not.toMatch(/[\u0E00-\u0E7F]/)
+    fireEvent.click(screen.getAllByRole('button',{name:'📱 Show card'})[0])
+    expect(screen.getByRole('dialog').textContent).not.toMatch(/[\u0E00-\u0E7F]/)
+  })
+
   it('renders on-site phrases without the removed meditation player', () => {
     render(<NisitFieldCockpit isEnglish={false} studentCode="6611018" studentName="พระมหาอมรเทพ" />)
 

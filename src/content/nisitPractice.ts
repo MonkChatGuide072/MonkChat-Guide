@@ -207,6 +207,7 @@ export interface NisitStudyResource {
   descriptionEn: string
   url: string | null
   focusTerms: string[]
+  focusTermsEn?: string[]
 }
 
 /** Curated external listening/reading resources (verified URLs + team-review video slots). */
@@ -232,6 +233,7 @@ export const nisitStudyResources: NisitStudyResource[] = [
     descriptionEn: 'Verify the exact anatomical positions of the seven bases before guiding visitors.',
     url: 'https://dhammakaya.com/4442',
     focusTerms: ['ปากช่องจมูก', 'หัวตาด้านใน', 'เพลาตา', 'ศูนย์กลางกายฐานที่ 7'],
+    focusTermsEn: ['rim of the nostril', 'inner corner of the eye', 'tear duct', 'seventh base at the center of the body'],
   },
   {
     id: 'ref-ayothaya-center',

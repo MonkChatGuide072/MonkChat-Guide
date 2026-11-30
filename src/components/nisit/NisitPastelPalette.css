@@ -95,12 +95,46 @@
   --practice-ink:var(--nisit-ink);
   color:var(--nisit-ink);
 }
-.layout-nisit main .practice-scene-banner { background:var(--nisit-main); border-color:var(--nisit-main-line); }
-.layout-nisit .practice-scene-image { background:var(--nisit-secondary); border-color:var(--nisit-secondary-paper); }
-.layout-nisit .practice-scene-image img { background:var(--nisit-secondary-paper); }
-.layout-nisit .practice-scene-kicker { color:var(--nisit-muted); }
-.layout-nisit main .practice-scene-drills,.layout-nisit main .practice-scene-videos { background:var(--nisit-main); border-color:var(--nisit-main-line); }
-.layout-nisit .practice-scene-copy h1 { color:var(--nisit-ink); }
+/* Stronger pastels belong to the banner only; page surfaces keep their soft tones. */
+.layout-nisit main .practice-scene-banner {
+  --banner-bg:#bce8cf;
+  --banner-title:#125548;
+  --banner-body:#2b5049;
+  background-color:var(--banner-bg);
+  /* Fine woven-paper texture: CSS only, no image requests or visual noise. */
+  background-image:
+    radial-gradient(ellipse at 12% 0%,#ffffff60,transparent 65%),
+    repeating-linear-gradient(0deg,#ffffff00 0 3px,#ffffff20 3px 4px),
+    repeating-linear-gradient(90deg,#18344a08 0 1px,#ffffff00 1px 6px);
+  border-color:color-mix(in srgb,var(--banner-title) 24%,var(--banner-bg));
+  box-shadow:inset 0 1px 0 #ffffffb3,inset 0 0 0 4px #ffffff24,0 8px 22px #18344a0b;
+  color:var(--banner-body);
+}
+.layout-nisit main .practice-scene-drills {
+  --banner-bg:#bcdafa;
+  --banner-title:#283c7b;
+  --banner-body:#304967;
+}
+.layout-nisit main .practice-scene-cockpit {
+  --banner-bg:#ffe3a0;
+  --banner-title:#49366f;
+  --banner-body:#51465f;
+}
+.layout-nisit main .practice-scene-videos {
+  --banner-bg:#ddc7f5;
+  --banner-title:#542b7a;
+  --banner-body:#51405f;
+}
+.layout-nisit main .practice-scene-cards {
+  --banner-bg:#f8c8dc;
+  --banner-title:#802b50;
+  --banner-body:#62404e;
+}
+.layout-nisit .practice-scene-image { background:color-mix(in srgb,var(--banner-bg) 45%,white); border-color:#ffffffdc; }
+.layout-nisit .practice-scene-image img { background:color-mix(in srgb,var(--banner-bg) 18%,white); }
+.layout-nisit .practice-scene-kicker { color:var(--banner-title); }
+.layout-nisit .practice-scene-copy h1 { color:var(--banner-title); }
+.layout-nisit .practice-scene-description { color:var(--banner-body); }
 .layout-nisit .training-sidebar,.layout-nisit .training-tab { background:var(--nisit-paper); }
 .layout-nisit .training-tab:hover { background:var(--nisit-secondary-paper); }
 .layout-nisit .training-tab[aria-selected=true] { background:var(--nisit-secondary); border-color:var(--nisit-secondary-line); box-shadow:inset 2px 0 var(--nisit-highlight-line); }

@@ -159,3 +159,12 @@
 @media (max-width: 599px) { .training-nav > .training-tab:last-child { grid-column: 1 / -1; min-height: 62px; align-items: center; } }
 
 @media (max-width: 599px) { .training-drill-active > div:nth-child(3) > div:first-child { display: none; } }
+
+/* Keep the spoken paragraph full-width; controls never share its text column. */
+.training-vocab-copy { min-width: 0; }
+.training-vocab-actions { width: 100%; }
+.training-vocab-copy > div > .thai-reading-cue { margin-top: .65rem; }
+@media (max-width: 767px) {
+  .training-vocab-card .training-vocab-prompt { font-size: 1.125rem; line-height: 1.8; overflow-wrap: break-word; }
+  .training-vocab-copy .thai-reading-cue [data-reading] { font-size: .875rem; line-height: 1.9; }
+}

@@ -16,28 +16,29 @@ export const ThankYouPostcard = forwardRef<SVGSVGElement, PostcardProps>(functio
   { visitor, monk, date, message, translation, palette }, ref,
 ) {
   const p = postcardPalettes.find((item) => item.id === palette) ?? postcardPalettes[0]
-  const nameLines = wrapPostcardText(visitor, 30)
-  const englishLines = wrapPostcardText(message, 53)
-  const thaiLines = translation ? wrapPostcardText(translation, 64) : []
-  const guideLines = monk.trim() ? wrapPostcardText(`Guided by ${monk.trim()}`, 42) : []
+  const nameLines = wrapPostcardText(visitor, 28)
+  const englishLines = wrapPostcardText(message, 43)
+  const thaiLines = translation ? wrapPostcardText(translation, 48) : []
+  const guideLines = monk.trim() ? wrapPostcardText(`Guided by ${monk.trim()}`, 45) : []
   const nameFont = Math.min(nameLines.length > 2 ? 38 : 60, 900 / Math.max(...nameLines.map((line) => Array.from(line).length * .95), 1))
+  const englishY = 385 + nameLines.length * 49
+  const thaiY = englishY + englishLines.length * 43 + 25
   return (
-    <svg ref={ref} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1500" width="1200" height="1500"
+    <svg ref={ref} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000"
       className="monkchat-postcard" role="img" aria-label={`Ayutthaya Monk Chat thank-you postcard for ${visitor}`}
       style={{ fontFamily: 'Tahoma, Arial, sans-serif' }}>
-      <rect width="1200" height="1500" rx="46" fill={p.paper} />
-      <rect x="30" y="30" width="1140" height="1440" rx="34" fill="#fffdf6" />
-      <rect x="48" y="48" width="1104" height="1404" rx="26" fill="none" stroke={p.leaf} strokeWidth="2" strokeDasharray="3 12" opacity=".5" />
-      <path d="M59 252q44-34 18-92-15-33 15-65 43 3 68-28" fill="none" stroke={p.leaf} strokeWidth="3" strokeLinecap="round" />
-      <ellipse cx="78" cy="180" rx="12" ry="27" fill={p.leaf} transform="rotate(-30 78 180)" />
-      <ellipse cx="99" cy="123" rx="12" ry="24" fill={p.leaf} transform="rotate(30 99 123)" />
-      <ellipse cx="134" cy="84" rx="11" ry="22" fill={p.leaf} transform="rotate(56 134 84)" />
-      <text x="600" y="115" textAnchor="middle" fill={p.dark} fontSize="22" letterSpacing="5">AYUTTHAYA MONK CHAT</text>
-      <text x="600" y="238" textAnchor="middle" fill={p.dark} fontFamily="Georgia, serif" fontStyle="italic" fontSize="110">Thank you,</text>
-      <text x="600" y="294" textAnchor="middle" fill={p.dark} fontSize="29">for a little moment of peace.</text>
-
+      <rect width="1600" height="1000" rx="40" fill="#fffaf1" />
+      <path d="M1000 0h600v1000H1000q-95-150-35-320t-8-320Q895 150 1000 0Z" fill={p.paper} />
+      <ellipse cx="1260" cy="450" rx="290" ry="300" fill={p.sky} />
+      <circle cx="1360" cy="230" r="84" fill={p.petal} opacity=".65" />
+      <path d="M0 850q260-65 555 0t590-5 455-25v180H0Z" fill={p.paper} />
+      <path d="M0 900q360-65 705 0t895-20v120H0Z" fill={p.leaf} opacity=".1" />
+      <text x="115" y="115" fill={p.dark} fontSize="24" letterSpacing="5">AYUTTHAYA MONK CHAT</text>
+      <rect x="115" y="150" width="56" height="4" rx="2" fill={p.accent} />
+      <text x="108" y="302" fill={p.dark} fontFamily="Georgia, serif" fontStyle="italic" fontSize="152">Thank you.</text>
+      <path d="m779 223 5-17m-14 9h23m-5 31 3-9m-8 5h13" stroke={p.accent} strokeWidth="3" strokeLinecap="round" />
       {/* An illustrated temple garden, not a photograph or a record of participation. */}
-      <g transform="translate(110 327)">
+      <g transform="translate(810 395) scale(.76)">
         <path d="M40 380V184C40-34 940-34 940 184v196Z" fill={p.sky} />
         <circle cx="741" cy="104" r="56" fill="#edc570" />
         <path d="M256 80q-22-26-41-3-32-13-38 15h118q-6-27-39-12M545 69q-21-22-39-2-28-11-34 14h105q-7-24-32-12" fill="#fffdf6" opacity=".9" />
@@ -78,25 +79,22 @@ export const ThankYouPostcard = forwardRef<SVGSVGElement, PostcardProps>(functio
         <path d="m218 362 4-19m-8 10h16m535-33 4-19m-8 10h16" stroke="#fffdf6" strokeWidth="4" strokeLinecap="round" />
       </g>
 
-      <text x="600" y="805" textAnchor="middle" fontSize="20" letterSpacing="3" fill={p.accent}>THIS LITTLE MEMORY IS FOR</text>
-      <text x="600" y={nameLines.length > 2 ? 834 : nameLines.length > 1 ? 863 : 887} textAnchor="middle" fontSize={nameFont} fontWeight="600" fill={p.dark}>
-        {nameLines.map((line,i)=><tspan key={i} x="600" dy={i ? (nameLines.length > 2 ? 43 : 58) : 0}>{line}</tspan>)}
+      <text x="120" y="357" fill={p.accent} fontSize="20" letterSpacing="2">A LITTLE MEMORY FOR</text>
+      <text x="117" y="413" fontSize={nameFont} fontWeight="600" fill={p.dark}>
+        {nameLines.map((line,i)=><tspan key={i} x="117" dy={i ? 49 : 0}>{line}</tspan>)}
       </text>
-      <path d="M445 951h111m88 0h111" stroke={p.petal} strokeWidth="3" strokeLinecap="round" />
-      <path d="M600 960q-23-14 0-34 23 20 0 34Zm0 0q-28 2-34-24 28 1 34 24Zm0 0q28 2 34-24-28 1-34 24Z" fill={p.petal} stroke={p.accent} strokeWidth="2" />
-      <text x="600" y="1012" textAnchor="middle" fill="#4b635b" fontSize="32">
-        {englishLines.map((line,i)=><tspan key={i} x="600" dy={i ? 46 : 0}>{line}</tspan>)}
+      <text x="120" y={englishY + 50} fill="#4b635b" fontSize="31">
+        {englishLines.map((line,i)=><tspan key={i} x="120" dy={i ? 43 : 0}>{line}</tspan>)}
       </text>
-      {thaiLines.length > 0 && <text x="600" y="1181" textAnchor="middle" fill="#768377" fontSize="26">
-        {thaiLines.map((line,i)=><tspan key={i} x="600" dy={i ? 38 : 0}>{line}</tspan>)}
+      {thaiLines.length > 0 && <text x="120" y={thaiY + 50} fill="#768377" fontSize="24">
+        {thaiLines.map((line,i)=><tspan key={i} x="120" dy={i ? 35 : 0}>{line}</tspan>)}
       </text>}
-      <text x="600" y="1303" textAnchor="middle" fill={p.dark} fontSize="22">
-        {guideLines.map((line,i)=><tspan key={i} x="600" dy={i ? 27 : 0}>{line}</tspan>)}
+      <text x="1200" y="795" textAnchor="middle" fill={p.dark} fontFamily="Georgia, serif" fontStyle="italic" fontSize="31">A little moment of peace.</text>
+      <text x="120" y="886" fill={p.dark} fontSize="22">
+        {guideLines.map((line,i)=><tspan key={i} x="120" dy={i ? 27 : 0}>{line}</tspan>)}
       </text>
-      <text x="600" y="1390" textAnchor="middle" fill={p.accent} fontSize="23">Wat Mahathat, Ayutthaya · {date}</text>
-      <path d="m1030 1315 15 22 26 2-20 18 4 26-24-13-23 13 5-26-20-18 26-2Z" fill={p.petal} />
-      <circle cx="128" cy="1364" r="32" fill="none" stroke={p.leaf} strokeWidth="2" strokeDasharray="3 5" opacity=".7" />
-      <path d="M111 1367q16 16 33-9m-32-14h1m29 0h1" stroke={p.leaf} strokeWidth="3" fill="none" strokeLinecap="round" />
+      <text x="120" y="953" fill={p.dark} fontSize="22">Wat Mahathat, Ayutthaya</text>
+      <text x="1480" y="953" textAnchor="end" fill={p.dark} fontSize="22">{date}</text>
     </svg>
   )
 })

@@ -1,3 +1,6 @@
+import { ThaiReadingCue } from './ThaiReadingCue'
+import { nisitEnglishCoaching } from '../../content/nisitEnglishCoaching'
+import { applyStudentReadingVoice } from '../../lib/studentReadingVoice'
 import { useState } from 'react'
 import { nisitMeditationLessons } from '../../content/nisitPractice'
 import { guidingReadings } from '../../content/nisitGuidingScripts'
@@ -12,12 +15,10 @@ export function NisitVocabCards({
   isEnglish,
   studentProfileId,
   progressScope,
-  showReadings = true,
 }: {
   isEnglish: boolean
   studentProfileId?: string
   progressScope?: string
-  showReadings?: boolean
 }) {
   const storageKey = VOCAB_PROGRESS_KEY + ':' + (studentProfileId ?? progressScope ?? 'guest')
   const [speakingId, setSpeakingId] = useState<string | null>(null)
@@ -31,6 +32,7 @@ export function NisitVocabCards({
       setSpeakingId(id)
       const utterance = new SpeechSynthesisUtterance(text)
       utterance.lang = 'en-US'
+      applyStudentReadingVoice(utterance)
       utterance.rate = 0.9
       utterance.onend = () => setSpeakingId(null)
       utterance.onerror = () => setSpeakingId(null)
@@ -88,32 +90,34 @@ export function NisitVocabCards({
                 </div>
 
                 <div className="space-y-4">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="flex-1">
+                  <div className="training-vocab-copy space-y-3">
+                    <div className="min-w-0">
                       <p className="text-xs font-semibold text-brand-terracotta uppercase tracking-wider">
                         {isEnglish ? lesson.stageEn : lesson.stageTh}
                       </p>
-                      <div className="flex items-center gap-2 mt-2">
+                      <div className="mt-2">
                         <p className="training-vocab-prompt border-l-3 border-brand-terracotta pl-3 font-serif text-lg font-medium leading-7 text-brand-maroon">
                           &ldquo;{lesson.spokenPromptEn}&rdquo;
                         </p>
+
+                      </div>
+                      {!isEnglish && <p className="mt-3 text-sm leading-7 text-brand-muted">{lesson.meaningTh}</p>}
+                      <ThaiReadingCue isEnglish={isEnglish} reading={guidingReadings[lesson.id]} />
+                    </div>
+
+                    <div className="training-vocab-actions flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           onClick={() => playSpeech(lesson.id, lesson.spokenPromptEn)}
-                          className={`inline-flex items-center justify-center w-8 h-8 rounded-full border transition-all active:scale-95 cursor-pointer shrink-0 ${
+                          className={`inline-flex items-center justify-center min-h-11 gap-2 px-3 rounded-xl border transition-all active:scale-95 cursor-pointer shrink-0 ${
                             speakingId === lesson.id
                               ? 'bg-brand-gold text-stone-900 border-brand-gold ring-2 ring-brand-gold/40'
                               : 'bg-brand-gold-soft hover:bg-brand-gold/30 text-brand-maroon border-brand-gold/40'
                           }`}
                           title={isEnglish ? 'Listen to English pronunciation' : 'ฟังเสียงอ่านภาษาอังกฤษ'}
                         >
-                          <GuideIcon name="play" className="h-3.5 w-3.5" />
+                          <GuideIcon name="play" className="h-3.5 w-3.5" /><span className="text-sm">{isEnglish ? 'Listen' : 'ฟังเสียง'}</span>
                         </button>
-                      </div>
-                      {showReadings && <p data-reading lang="th" className="mt-2 text-xs leading-6 text-brand-terracotta">{guidingReadings[lesson.id]}</p>}
-                      <p className="mt-1.5 text-sm leading-6 text-brand-muted">{lesson.meaningTh}</p>
-                    </div>
-
                     <button
                       type="button"
                       aria-pressed={done}
@@ -127,37 +131,26 @@ export function NisitVocabCards({
                       <GuideIcon name="check" />
                       <span>{done ? (isEnglish ? 'Practiced' : 'ฝึกคล่องแล้ว') : (isEnglish ? 'Mark practiced' : 'ทำเครื่องหมายฝึกแล้ว')}</span>
                     </button>
+                    </div>
                   </div>
 
                   {/* Key Vocabulary Grid */}
                   <div className="training-vocab-terms grid gap-2 sm:grid-cols-3">
-                    {lesson.terms.map((term) => (
-                      <button
-                        key={term.word}
-                        type="button"
-                        onClick={() => playSpeech(`${lesson.id}-${term.word}`, term.word)}
-                        className={`text-left w-full rounded-xl border p-3 transition-all cursor-pointer active:scale-[0.98] shadow-2xs ${
-                          speakingId === `${lesson.id}-${term.word}`
-                            ? 'bg-brand-gold-soft/80 border-brand-gold ring-1 ring-brand-gold'
-                            : 'border-brand-border bg-brand-cream/60 hover:border-brand-gold/60 hover:bg-brand-gold-soft/30'
-                        }`}
-                        title={isEnglish ? 'Tap to listen' : 'แตะเพื่อฟังเสียงอ่าน'}
-                      >
-                        <div className="flex items-center justify-between">
-                          <p className="font-sans text-sm font-semibold text-brand-maroon">{term.word}</p>
-                          <span className="text-xs text-brand-gold" aria-hidden="true">🔊</span>
-                        </div>
-                        {showReadings && <p data-reading className="mt-0.5 text-xs text-brand-terracotta">{term.readingTh}</p>}
-                        <p className="mt-1 text-xs leading-5 text-brand-muted">{term.meaningTh}</p>
+                    {lesson.terms.map(term => <div key={term.word} className="rounded-xl border border-brand-border bg-brand-cream/60 p-3">
+                      <button type="button" onClick={() => playSpeech(`${lesson.id}-${term.word}`, term.word)}
+                        title={isEnglish ? 'Tap to listen' : 'แตะเพื่อฟังเสียงอ่าน'} className="flex min-h-8 w-full cursor-pointer items-center justify-between gap-2 text-left text-sm font-semibold text-brand-maroon">
+                        <span>{term.word}</span><span aria-hidden="true">🔊</span>
                       </button>
-                    ))}
+                      {!isEnglish && <p className="mt-1 text-xs leading-5 text-brand-muted">{term.meaningTh}</p>}
+                      <ThaiReadingCue isEnglish={isEnglish} reading={term.readingTh} />
+                    </div>)}
                   </div>
 
                   <p className="rounded-lg bg-brand-gold-soft/70 px-3 py-2 text-xs leading-5 text-brand-muted">
                     <strong className="font-medium text-brand-maroon">
                       {isEnglish ? 'Tip: ' : 'ข้อแนะนำหน้างาน: '}
                     </strong>
-                    {lesson.coachingTipTh}
+                    {isEnglish ? nisitEnglishCoaching[lesson.id] : lesson.coachingTipTh}
                   </p>
                 </div>
               </div>

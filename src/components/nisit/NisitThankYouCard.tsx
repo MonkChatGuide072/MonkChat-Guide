@@ -98,8 +98,8 @@ export function NisitThankYouCard({
         image.src = sourceUrl!
       })
       const canvas = document.createElement('canvas')
-      canvas.width = 1200
-      canvas.height = 1500
+      canvas.width = 1600
+      canvas.height = 1000
       const ctx = canvas.getContext('2d')
       if (!ctx) throw new Error('Canvas unavailable')
       ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
@@ -309,7 +309,7 @@ export function NisitThankYouCard({
             <ThankYouPostcard ref={postcardRef} visitor={effectiveVisitor} monk={cardMonkName} date={cardDate}
               message={selectedTemplate.en} translation={isEnglish ? undefined : selectedTemplate.th} palette={palette} />
           </div>
-          <p className="postcard-download-note">{isEnglish ? 'A little memory from Ayutthaya · PNG 1200 × 1500' : 'ความทรงจำเล็ก ๆ จากอยุธยา · PNG 1200 × 1500'}</p>
+          <p className="postcard-download-note">{isEnglish ? 'A little memory from Ayutthaya · PNG 1600 × 1000' : 'ความทรงจำเล็ก ๆ จากอยุธยา · PNG 1600 × 1000'}</p>
 
           <button
             type="button"

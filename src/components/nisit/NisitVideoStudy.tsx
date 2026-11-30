@@ -108,7 +108,7 @@ export function NisitVideoStudy({ isEnglish }: { isEnglish: boolean }) {
                   {isEnglish ? res.descriptionEn : res.descriptionTh}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-1.5">
-                  {res.focusTerms.map((term) => (
+                  {(isEnglish ? res.focusTermsEn ?? res.focusTerms : res.focusTerms).map((term) => (
                     <span
                       key={term}
                       className="rounded-lg border border-brand-border bg-brand-cream px-2 py-0.5 text-xs text-brand-maroon"
